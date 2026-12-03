@@ -29,16 +29,17 @@ if not DB_URL:
     raise RuntimeError("La variable DB_URL est manquante dans le fichier .env.")
 
 
-# Une ligne par couple ORDONNE (A, B) : on stocke A->B et B->A
-# pour que la lecture se fasse avec un simple WHERE idSerie1 = ...
+# Une seule ligne par paire de séries : la similarité est symétrique
+# (A->B = B->A), donc on ne garde que le couple où idSerie1 < idSerie2
 SQL_CREATION_TABLE = """
     CREATE TABLE IF NOT EXISTS Similarite (
         idSerie1 INTEGER NOT NULL REFERENCES Serie(idSerie) ON DELETE CASCADE,
         idSerie2 INTEGER NOT NULL REFERENCES Serie(idSerie) ON DELETE CASCADE,
         valeur   DOUBLE PRECISION NOT NULL,
         PRIMARY KEY (idSerie1, idSerie2),
-        CHECK (idSerie1 <> idSerie2)
-    )
+        CHECK (idSerie1 < idSerie2)
+    );
+    CREATE INDEX IF NOT EXISTS idx_similarite_serie2 ON Similarite (idSerie2);
 """
 
 
@@ -56,12 +57,12 @@ def calculer_et_stocker():
         print(f"  Matrice {S.shape[0]} x {S.shape[1]} calculée "
               f"en {time.time() - debut:.1f} s")
 
-        # 2. Transformation en lignes (idSerie1, idSerie2, valeur), diagonale exclue
+        # 2. Transformation en lignes (idSerie1, idSerie2, valeur)
+        #    Une seule ligne par paire : idSerie1 < idSerie2
         lignes = [
-            (ids[i], ids[j], float(S[i, j]))
+            (min(ids[i], ids[j]), max(ids[i], ids[j]), float(S[i, j]))
             for i in range(len(ids))
-            for j in range(len(ids))
-            if i != j
+            for j in range(i + 1, len(ids))
         ]
 
         # 3. Création de la table puis remplacement complet des valeurs
@@ -76,7 +77,7 @@ def calculer_et_stocker():
                     page_size=5000,
                 )
 
-        print(f"  {len(lignes)} similarités enregistrées dans la table Similarite "
+        print(f"  {len(lignes)} paires de séries enregistrées dans la table Similarite "
               f"(durée totale : {time.time() - debut:.1f} s)")
 
     finally:

@@ -78,8 +78,17 @@ def recommander_pour_utilisateur(conn, id_utilisateur,
                 SELECT s.idSerie, s.titre,
                        SUM(sim.valeur * (e.note - 3)) / %s AS score
                 FROM Evaluer e
-                JOIN Similarite sim ON sim.idSerie1 = e.idSerie
-                JOIN Serie s ON s.idSerie = sim.idSerie2
+                JOIN (
+                    -- Chaque paire est stockée une seule fois : on la lit
+                    -- dans les deux sens pour retrouver tous les voisins
+                    SELECT idSerie1 AS idSerieNotee,
+                           idSerie2 AS idCandidate, valeur
+                    FROM Similarite
+                    UNION ALL
+                    SELECT idSerie2, idSerie1, valeur
+                    FROM Similarite
+                ) sim ON sim.idSerieNotee = e.idSerie
+                JOIN Serie s ON s.idSerie = sim.idCandidate
                 WHERE e.idUtilisateur = %s
                   AND e.note <> 3
                   AND s.idSerie NOT IN (

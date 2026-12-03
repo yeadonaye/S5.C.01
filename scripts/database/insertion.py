@@ -39,7 +39,7 @@ for mots in series.values():
         df[mot] += 1
 idf = {mot: math.log(nb_series / d) for mot, d in df.items()}
 
-# 3. Seul filtre : longueur maximale du mot (plus de limite par série)
+# 3. Seul filtre : longueur maximale du mot
 for titre, mots in series.items():
     series[titre] = {m: v for m, v in mots.items() if len(m) <= LONGUEUR_MAX}
 
@@ -50,8 +50,10 @@ conn = psycopg2.connect(DB_URL)
 cur = conn.cursor()
 
 # Vidage des tables + remise à zéro des identifiants
-cur.execute("TRUNCATE Posseder, Mot, Serie RESTART IDENTITY CASCADE")
+# (Evaluer est aussi vidée via CASCADE : les notes des utilisateurs seront perdues)
+cur.execute("TRUNCATE Similarite, Posseder, Mot, Serie RESTART IDENTITY CASCADE")
 
+# afficheURL et titreAffichable restent NULL : à remplir séparément
 copier(cur, "Serie(titre)", [(t,) for t in series])
 copier(cur, "Mot(mot, idf)", [(m, idf[m]) for m in mots_gardes])
 
