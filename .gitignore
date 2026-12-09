@@ -8,3 +8,4 @@ data/
 *.lo1
 LoopingImage.jpg
 __pycache__/
+node_modules/

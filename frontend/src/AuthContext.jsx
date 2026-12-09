@@ -1,45 +1,58 @@
-import { createContext, useContext, useState } from "react";
-import { apiFetch } from "./api";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { apiFetch, tokenStorage } from "./api";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("user");
+  const [utilisateur, setUtilisateur] = useState(() => {
+    const saved = localStorage.getItem("utilisateur");
     return saved ? JSON.parse(saved) : null;
   });
+  const [token, setToken] = useState(() => tokenStorage.get());
 
-  async function login(email, motDePasse) {
-    const data = await apiFetch("/connexion", {
+  const saveSession = (data) => {
+    tokenStorage.set(data.token);
+    localStorage.setItem("utilisateur", JSON.stringify(data.utilisateur));
+    setToken(data.token);
+    setUtilisateur(data.utilisateur);
+  };
+
+  const login = async (email, motDePasse) => {
+    const data = await apiFetch("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, motDePasse }),
     });
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.utilisateur));
-    setUser(data.utilisateur);
-  }
+    saveSession(data);
+  };
 
-  async function register(nom, prenom, email, motDePasse) {
-    await apiFetch("/utilisateurs", {
+  const register = async (champs) => {
+    const data = await apiFetch("/auth/register", {
       method: "POST",
-      body: JSON.stringify({ nom, prenom, email, motDePasse }),
+      body: JSON.stringify(champs),
     });
-    await login(email, motDePasse); // l'inscription ne renvoie pas de token
-  }
+    saveSession(data);
+  };
 
-  function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setUser(null);
-  }
+  const logout = useCallback(() => {
+    tokenStorage.remove();
+    localStorage.removeItem("utilisateur");
+    setToken(null);
+    setUtilisateur(null);
+  }, []);
+
+  // Si l'API renvoie 401, on déconnecte proprement
+  useEffect(() => {
+    window.addEventListener("auth:expired", logout);
+    return () => window.removeEventListener("auth:expired", logout);
+  }, [logout]);
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ utilisateur, token, estConnecte: !!token, login, register, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
 
-export function useAuth() {
-  return useContext(AuthContext);
-}
+export const useAuth = () => useContext(AuthContext);
