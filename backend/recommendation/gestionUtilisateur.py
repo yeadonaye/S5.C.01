@@ -306,6 +306,45 @@ def afficher_ma_note(conn, id_utilisateur, id_serie):
         "dateEvaluation": date,
     }
 
+# READ : les notes moyennes de plusieurs séries en une requête
+# Retourne un dictionnaire {idSerie: moyenne}
+# Les séries sans note n'y figurent pas
+
+def note_moyenne(conn, id_serie):
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT ROUND(AVG(note), 1)
+            FROM Evaluer
+            WHERE idSerie = %s
+        """, (id_serie,))
+
+        resultat = cur.fetchone()
+
+    if resultat is None or resultat[0] is None:
+        return None
+
+    return float(resultat[0])
+
+# READ : les notes moyennes de plusieurs séries en une requête
+# Retourne un dictionnaire {idSerie: moyenne}
+# Les séries sans note n'y figurent pas
+
+def notes_moyennes(conn, ids_series):
+    ids_series = list(ids_series)
+    if not ids_series:
+        return {}
+
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT idSerie, ROUND(AVG(note), 1)
+            FROM Evaluer
+            WHERE idSerie = ANY(%s)
+            GROUP BY idSerie
+        """, (ids_series,))
+
+        lignes = cur.fetchall()
+
+    return {id_serie: float(moyenne) for id_serie, moyenne in lignes}
 
 # UPDATE : modifier la note d'une série
 
@@ -364,11 +403,20 @@ def supprimer_note(conn, id_utilisateur, id_serie):
 def afficher_series(conn):
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT idSerie, titre
+            SELECT idserie, titre, "afficheURL", "titreAffichable"
             FROM Serie
-            ORDER BY titre
+            ORDER BY idserie
         """)
         series = cur.fetchall()
 
-    return [{"idSerie": id_serie, "titre": titre}
-            for id_serie, titre in series]
+    return [{"idSerie": id_serie, "titre": titre, "afficheURL": affiche_url, "titreAffichable": titre_affichable}
+            for id_serie, titre, affiche_url, titre_affichable in series]
+
+# Ajoute "noteMoyenne" à chaque série d'une liste de dictionnaires
+# (None si la série n'a pas encore de note)
+
+def ajouter_notes_moyennes(conn, series):
+    moyennes = notes_moyennes(conn, [s["idSerie"] for s in series])
+    for s in series:
+        s["noteMoyenne"] = moyennes.get(s["idSerie"])
+    return series

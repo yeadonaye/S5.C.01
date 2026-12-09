@@ -14,7 +14,7 @@ NB_RECOMMANDATIONS = 5
 def recuperer_series_mieux_notees(conn, limite=NB_RECOMMANDATIONS):
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT s.idSerie, s.titre, AVG(e.note) AS moyenne,
+            SELECT s.idSerie, s.titre, s."titreAffichable", s."afficheURL", AVG(e.note) AS moyenne,
                    COUNT(*) AS nb_notes
             FROM Serie s
             JOIN Evaluer e ON e.idSerie = s.idSerie
@@ -26,9 +26,14 @@ def recuperer_series_mieux_notees(conn, limite=NB_RECOMMANDATIONS):
         series = cur.fetchall()
 
     return [
-        {"idSerie": id_serie, "titre": titre,
-         "moyenne": round(float(moyenne), 2), "nbNotes": nb_notes}
-        for id_serie, titre, moyenne, nb_notes in series
+        {
+            "idSerie": id_serie,
+            "titre": titre,
+            "titreAffichable": titreAffichable,
+            "afficheURL": afficheURL,
+            "moyenne": round(float(moyenne), 2), "nbNotes": nb_notes
+        }
+        for id_serie, titre, titreAffichable, afficheURL, moyenne, nb_notes in series
     ]
 
 
