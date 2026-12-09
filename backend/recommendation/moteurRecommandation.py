@@ -3,9 +3,7 @@ from psycopg2 import errors
 
 import gestionUtilisateur as gu
 
-
 NB_RECOMMANDATIONS = 5
-
 
 # SERIES LES MIEUX NOTEES
 
@@ -68,6 +66,7 @@ def recommander_pour_utilisateur(conn, id_utilisateur,
     poids_total = sum(abs(note - 3) for _, note in notes)
 
     if poids_total == 0:
+
         return gu.reponse(
             False,
             "Notez des séries avec des notes différentes de 3/5 "
