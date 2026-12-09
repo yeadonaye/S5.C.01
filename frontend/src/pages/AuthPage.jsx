@@ -1,82 +1,88 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../AuthContext";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 export default function AuthPage() {
   const { login, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirection = location.state?.from?.pathname || "/";
 
-  const [mode, setMode] = useState("login");
-  const [nom, setNom] = useState("");
-  const [prenom, setPrenom] = useState("");
-  const [email, setEmail] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [modeInscription, setModeInscription] = useState(false);
+  const [form, setForm] = useState({ nom: "", prenom: "", email: "", motDePasse: "" });
+  const [erreur, setErreur] = useState("");
+  const [chargement, setChargement] = useState(false);
 
-  async function handleSubmit(e) {
+  const handleChange = (e) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
+    setErreur("");
+    setChargement(true);
     try {
-      if (mode === "login") {
-        await login(email, motDePasse);
+      if (modeInscription) {
+        await register(form);
       } else {
-        await register(nom, prenom, email, motDePasse);
+        await login(form.email, form.motDePasse);
       }
-      navigate("/");
+      navigate(redirection, { replace: true });
     } catch (err) {
-      setError(err.message);
+      setErreur(err.message);
     } finally {
-      setLoading(false);
+      setChargement(false);
     }
-  }
+  };
 
   return (
-    <div className="auth-page">
-      <h1>{mode === "login" ? "Connexion" : "Créer un compte"}</h1>
+    <main className="auth-page">
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <h1>{modeInscription ? "Créer un compte" : "Connexion"}</h1>
 
-      <form onSubmit={handleSubmit}>
-        {mode === "register" && (
+        {modeInscription && (
           <>
             <label>
-              Prénom
-              <input value={prenom} onChange={(e) => setPrenom(e.target.value)} required maxLength={100} />
+              Nom
+              <input name="nom" value={form.nom} onChange={handleChange} required />
             </label>
             <label>
-              Nom
-              <input value={nom} onChange={(e) => setNom(e.target.value)} required maxLength={100} />
+              Prénom
+              <input name="prenom" value={form.prenom} onChange={handleChange} required />
             </label>
           </>
         )}
 
         <label>
           Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input type="email" name="email" value={form.email} onChange={handleChange} required />
         </label>
 
         <label>
           Mot de passe
           <input
             type="password"
-            value={motDePasse}
-            onChange={(e) => setMotDePasse(e.target.value)}
+            name="motDePasse"
+            value={form.motDePasse}
+            onChange={handleChange}
             required
-            minLength={mode === "register" ? 8 : undefined}
+            minLength={6}
           />
-          {mode === "register" && <small>8 caractères minimum</small>}
         </label>
 
-        {error && <p className="error">{error}</p>}
+        {erreur && <p className="auth-erreur" role="alert">{erreur}</p>}
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Chargement..." : mode === "login" ? "Se connecter" : "S'inscrire"}
+        <button type="submit" disabled={chargement}>
+          {chargement ? "Chargement..." : modeInscription ? "S'inscrire" : "Se connecter"}
+        </button>
+
+        <button
+          type="button"
+          className="lien"
+          onClick={() => { setModeInscription(!modeInscription); setErreur(""); }}
+        >
+          {modeInscription ? "Déjà un compte ? Se connecter" : "Pas de compte ? S'inscrire"}
         </button>
       </form>
-
-      <button type="button" className="link" onClick={() => setMode(mode === "login" ? "register" : "login")}>
-        {mode === "login" ? "Pas de compte ? Inscris-toi" : "Déjà un compte ? Connecte-toi"}
-      </button>
-    </div>
+    </main>
   );
 }

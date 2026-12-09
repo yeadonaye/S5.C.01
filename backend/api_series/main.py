@@ -1,6 +1,7 @@
 import os
 import sys
 from contextlib import asynccontextmanager
+from fastapi.middleware.cors import CORSMiddleware
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for chemin in (RACINE, os.path.join(RACINE, "recommendation")):
@@ -39,6 +40,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -47,8 +49,3 @@ app.include_router(routesRecherche.router)
 app.include_router(routesRecommandation.router)
 app.include_router(routesUtilisateur.router)  
 app.include_router(routesNote.router)         
-
-
-@app.get("/", tags=["Santé"])
-def accueil():
-    return {"message": "API Séries TV opérationnelle"}

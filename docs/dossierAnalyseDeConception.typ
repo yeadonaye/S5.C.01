@@ -149,7 +149,7 @@ Fonctions d'un utilisateur connecté : Gérer son compte et personnaliser ses re
 = Description des grandes fonctionnalités
 == Cas d'utilisation
 #figure(
-  image("../diagrammes/images/diagrammeCasUtilisation.png", width: 40em),
+  image("./diagrammes/images/diagrammeCasUtilisation.png", width: 40em),
   caption: "Diagramme de cas d'utilisation du système de recher et recommandation de séries"
 )
 
@@ -220,7 +220,7 @@ Cas d'utilisation (#text(weight: "bold")[Gérer son compte]):
 
 Digramme de séquence pour la fonctionnalité de recherche de série à partir d'un ou de plusieurs mots clés.
 #figure(
-  image("../diagrammes/images/diagrammeDeSequenceRecherche.png", width: 40em),
+  image("./diagrammes/images/diagrammeDeSequenceRecherche.png", width: 40em),
   caption: [Diagramme de séquence de recherche de série]
 )
 
@@ -228,7 +228,7 @@ Digramme de séquence pour la fonctionnalité de recherche de série à partir d
 
 Digramme de séquance pour la fonctionnalité de recommendation de série (pour un utilisateur connecté ou non connecté).
 #figure(
-  image("../diagrammes/images/diagrammeDeSequenceRecommandation.png", width: 40em),
+  image("./diagrammes/images/diagrammeDeSequenceRecommandation.png", width: 40em),
   caption: [Diagramme de séquence de recommendation de série]
 )
 
@@ -236,7 +236,7 @@ Digramme de séquance pour la fonctionnalité de recommendation de série (pour 
 
 Digramme de séquence pour la fonctionnalité de notation de série.
 #figure(
-  image("../diagrammes/images/diagrammeDeSequenceNoteSeries.png", width: 40em),
+  image("./diagrammes/images/diagrammeDeSequenceNoteSeries.png", width: 40em),
   caption: [Diagramme de séquence de notation de série]
 )
 
@@ -250,13 +250,13 @@ Digramme de séquence pour la fonctionnalité de notation de série.
 = Modèle de données
 == MCD
 #figure(
-  image("../diagrammes/images/MCD.png", width: 40em),
+  image("./diagrammes/images/MCD.png", width: 40em),
   caption: [Modèle conceptuel de données]
 )
 
 == MLD
 #figure(
-  image("../diagrammes/images/MLD.png", width: 40em),
+  image("./diagrammes/images/MLD.png", width: 40em),
   caption: [MLD textuel du modèle conceptuel de données]
 )
 
