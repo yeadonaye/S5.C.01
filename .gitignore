@@ -3,9 +3,9 @@ indexation/resultatIndexation/
 indexation/resultatIndexationNathan
 data/
 
-
 .vscode
 .env
 *.lo1
 LoopingImage.jpg
 __pycache__/
+node_modules/
