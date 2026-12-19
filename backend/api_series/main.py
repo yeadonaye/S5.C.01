@@ -32,3 +32,13 @@ app.include_router(routesRecherche.router)
 app.include_router(routesRecommandation.router)
 app.include_router(routesUtilisateur.router)  
 app.include_router(routesNote.router)         
+
+
+
+@app.get("/", tags=["Santé"])
+def accueil():
+    return {        
+        "status": "succès",
+        "code": 200,
+        "message": "API Séries TV opérationnelle"
+    }

@@ -1,7 +1,7 @@
 import psycopg2
 from psycopg2 import errors
 
-import gestionUtilisateur as gu
+from recommendation import gestionUtilisateur as gu
 
 NB_RECOMMANDATIONS = 5
 
