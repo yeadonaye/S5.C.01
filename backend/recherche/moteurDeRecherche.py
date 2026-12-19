@@ -31,6 +31,8 @@ def rechercher(requete, limite=10):
     sql = """
         SELECT s.idserie,
                s.titre,
+               s."titreAffichable",
+               s."afficheURL",
                COUNT(DISTINCT m.idmot) AS nb_mots_trouves,
                SUM(p.tfidf)            AS score
         FROM mot m

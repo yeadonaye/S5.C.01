@@ -65,6 +65,11 @@ def afficher_ma_note(id_serie: int,
         raise HTTPException(status_code=404, detail="Aucune note trouvée pour cette série.")
     return note
 
+# READ : GET /note/{id_serie} (note moyenne d'une série, public)
+@router.get("/note/{id_serie}")
+def note_moyenne(id_serie: int, conn=Depends(get_conn)):
+    note = gu.note_moyenne(conn, id_serie)
+    return {"idSerie": id_serie, "noteMoyenne": note}
 
 # UPDATE : PUT /notes/{idSerie}
 @router.put("/notes/{id_serie}")

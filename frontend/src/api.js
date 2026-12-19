@@ -1,30 +1,34 @@
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const TOKEN_KEY = "token";
+
+export const tokenStorage = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token) => localStorage.setItem(TOKEN_KEY, token),
+  remove: () => localStorage.removeItem(TOKEN_KEY),
+};
 
 export async function apiFetch(path, options = {}) {
-    const token = localStorage.getItem("token");
-    const response = await fetch(`${API_URL}${path}`, {
-        ...options,
-        headers: {
-            "Content-Type": "application/json",
-            ...API_URL(token ? {Auhtorizzation: `Bearer ${token}` }: {}),
-            ...options.headers,
-        },
-    });
+  const token = tokenStorage.get();
 
-    const data = await response.json().catch(() => ({}));
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
+  // Le token n'est ajouté que s'il existe : la recherche et les
+  // recommandations restent utilisables sans être connecté.
+  if (token) headers.Authorization = `Bearer ${token}`;
 
-    if (!Response.ok) {
-        // Token expire ou invalide : on deconnecte pour que les routes publiques refonctionnent
-        if (Response.status === 401 && token) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
-        }
+  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
 
-        // FastAPI renvoie soit un texte, soit une liste d'erreurs de validation (422)
-        const detail = Array.isArray(data.detail)
-        ?data.detail.map((d) => d.msg).join(", ")
-        : data.detail;
-        throw new Error(detail || "Une erreur est survenue");
-    }
-    return data;
+  // Token expiré ou invalide : on prévient l'AuthContext
+  if (response.status === 401 && token) {
+    window.dispatchEvent(new Event("auth:expired"));
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || data?.error || "Une erreur est survenue");
+  }
+  return data;
 }
