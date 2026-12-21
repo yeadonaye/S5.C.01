@@ -79,8 +79,8 @@ def recommander_pour_utilisateur(conn, id_utilisateur,
     try:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT s.idSerie, s.titre,
-                       SUM(sim.valeur * (e.note - 3)) / %s AS score
+                SELECT s.idSerie, s.titre, s."titreAffichable", s."afficheURL",
+                    SUM(sim.valeur * (e.note - 3)) / %s AS score
                 FROM Evaluer e
                 JOIN (
                     -- Chaque paire est stockée une seule fois : on la lit
@@ -131,9 +131,14 @@ def recommander_pour_utilisateur(conn, id_utilisateur,
                           recommandations=[])
 
     recommandations = [
-        {"idSerie": id_serie, "titre": titre,
-         "score": round(float(score), 3)}
-        for id_serie, titre, score in resultats
+        {
+            "idSerie": id_serie,
+            "titre": titre,
+            "titreAffichable": titre_affichable,
+            "afficheURL": affiche_url,
+            "score": round(float(score), 3)
+        }
+        for id_serie, titre, titre_affichable, affiche_url, score in resultats
     ]
 
     return gu.reponse(True, "Recommandations calculées.",
