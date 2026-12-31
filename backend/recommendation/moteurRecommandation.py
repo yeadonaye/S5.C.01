@@ -12,11 +12,12 @@ NB_RECOMMANDATIONS = 5
 def recuperer_series_mieux_notees(conn, limite=NB_RECOMMANDATIONS):
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT s.idSerie, s.titre, s."titreAffichable", s."afficheURL", AVG(e.note) AS moyenne,
+            SELECT s.idSerie, s.titre, s."titreAffichable", s."afficheURL",
+                   AVG(e.note) AS moyenne,
                    COUNT(*) AS nb_notes
             FROM Serie s
             JOIN Evaluer e ON e.idSerie = s.idSerie
-            GROUP BY s.idSerie, s.titre
+            GROUP BY s.idSerie, s.titre, s."titreAffichable", s."afficheURL"
             ORDER BY moyenne DESC, nb_notes DESC, s.titre
             LIMIT %s
         """, (limite,))
@@ -27,11 +28,12 @@ def recuperer_series_mieux_notees(conn, limite=NB_RECOMMANDATIONS):
         {
             "idSerie": id_serie,
             "titre": titre,
-            "titreAffichable": titreAffichable,
-            "afficheURL": afficheURL,
-            "moyenne": round(float(moyenne), 2), "nbNotes": nb_notes
+            "titreAffichable": titre_affichable,
+            "afficheURL": affiche_url,
+            "noteMoyenne": round(float(moyenne), 2),
+            "nbNotes": nb_notes,
         }
-        for id_serie, titre, titreAffichable, afficheURL, moyenne, nb_notes in series
+        for id_serie, titre, titre_affichable, affiche_url, moyenne, nb_notes in series
     ]
 
 
@@ -66,7 +68,6 @@ def recommander_pour_utilisateur(conn, id_utilisateur,
     poids_total = sum(abs(note - 3) for _, note in notes)
 
     if poids_total == 0:
-
         return gu.reponse(
             False,
             "Notez des séries avec des notes différentes de 3/5 "
@@ -79,8 +80,10 @@ def recommander_pour_utilisateur(conn, id_utilisateur,
     try:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT s.idSerie, s.titre,
-                       SUM(sim.valeur * (e.note - 3)) / %s AS score
+                SELECT s.idSerie, s.titre, s."titreAffichable", s."afficheURL",
+                       SUM(sim.valeur * (e.note - 3)) / %s AS score,
+                       (SELECT AVG(ev.note) FROM Evaluer ev
+                        WHERE ev.idSerie = s.idSerie) AS moyenne
                 FROM Evaluer e
                 JOIN (
                     -- Chaque paire est stockée une seule fois : on la lit
@@ -98,7 +101,7 @@ def recommander_pour_utilisateur(conn, id_utilisateur,
                   AND s.idSerie NOT IN (
                       SELECT idSerie FROM Evaluer WHERE idUtilisateur = %s
                   )
-                GROUP BY s.idSerie, s.titre
+                GROUP BY s.idSerie, s.titre, s."titreAffichable", s."afficheURL"
                 ORDER BY score DESC, s.idSerie
                 LIMIT %s
             """, (poids_total, id_utilisateur, id_utilisateur, limite))
@@ -131,9 +134,15 @@ def recommander_pour_utilisateur(conn, id_utilisateur,
                           recommandations=[])
 
     recommandations = [
-        {"idSerie": id_serie, "titre": titre,
-         "score": round(float(score), 3)}
-        for id_serie, titre, score in resultats
+        {
+            "idSerie": id_serie,
+            "titre": titre,
+            "titreAffichable": titre_affichable,
+            "afficheURL": affiche_url,
+            "score": round(float(score), 3),
+            "noteMoyenne": round(float(moyenne), 2) if moyenne is not None else None,
+        }
+        for id_serie, titre, titre_affichable, affiche_url, score, moyenne in resultats
     ]
 
     return gu.reponse(True, "Recommandations calculées.",

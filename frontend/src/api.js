@@ -28,7 +28,11 @@ export async function apiFetch(path, options = {}) {
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data?.message || data?.error || "Une erreur est survenue");
+    const detail = data?.detail;
+    const message = Array.isArray(detail)
+      ? detail.map((d) => d.msg).join(", ")
+      : detail || data?.message || data?.error;
+    throw new Error(message || "Une erreur est survenue");
   }
   return data;
 }

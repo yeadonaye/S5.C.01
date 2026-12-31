@@ -60,3 +60,5 @@
 .serie-card-rating .no-rating {
   opacity: 0.6;
 }
+
+.serie-card-rating .stars-empty { opacity: 0.25; }

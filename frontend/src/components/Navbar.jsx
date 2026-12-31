@@ -34,9 +34,9 @@ export default function Navbar() {
       </form>
 
       <div className="navbar-links">
-        <Link to="/recommandations">Recommandations</Link>
-        {estConnecte ? (
+       {estConnecte ? (
           <>
+            <Link to="/mes-notes">Mes notes</Link>
             <Link to="/profil">{utilisateur?.prenom}</Link>
             <button type="button" onClick={handleLogout}>Déconnexion</button>
           </>

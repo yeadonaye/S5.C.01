@@ -44,9 +44,16 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener("auth:expired", logout);
   }, [logout]);
 
+  const rafraichirUtilisateur = async () => {
+    const compte = await apiFetch("/utilisateurs/moi");
+    localStorage.setItem("utilisateur", JSON.stringify(compte));
+    setUtilisateur(compte);
+    return compte;
+  };
+
   return (
     <AuthContext.Provider
-      value={{ utilisateur, token, estConnecte: !!token, login, register, logout }}
+      value={{ utilisateur, token, estConnecte: !!token, login, register, logout, rafraichirUtilisateur }}
     >
       {children}
     </AuthContext.Provider>

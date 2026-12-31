@@ -1,0 +1,19 @@
+.profil-page { max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+.profil-form, .profil-danger {
+  display: flex; flex-direction: column; gap: 1rem;
+  padding: 1.5rem; border: 1px solid #ddd; border-radius: 12px; background: #fff;
+}
+.profil-danger { margin-top: 1.5rem; border-color: #f1b5b0; }
+.profil-form h2, .profil-danger h2 { margin: 0; font-size: 1.1rem; }
+.profil-form label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
+.profil-form input { padding: .6rem .75rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+.profil-aide { margin: 0; font-size: .85rem; color: #666; }
+.profil-form button[type="submit"] {
+  padding: .7rem; border: 0; border-radius: 8px;
+  background: #646cff; color: #fff; font-size: 1rem; cursor: pointer;
+}
+.profil-form button[type="submit"]:disabled { opacity: .6; cursor: wait; }
+.profil-succes { margin: 0; padding: .6rem .75rem; border-radius: 8px; background: #e7f6ec; color: #1a6b35; }
+.profil-erreur { margin: 0; padding: .6rem .75rem; border-radius: 8px; background: #fdecec; color: #b42318; }
+.profil-confirm { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.profil-page button.danger { padding: .6rem 1rem; border: 0; border-radius: 8px; background: #d92d20; color: #fff; cursor: pointer; }

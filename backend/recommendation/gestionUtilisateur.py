@@ -263,7 +263,7 @@ def creer_note(conn, id_utilisateur, id_serie, note):
 def afficher_mes_notes(conn, id_utilisateur):
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT s.idSerie, s.titre, e.note, e.dateEvaluation
+            SELECT s.idSerie, s.titre, s."titreAffichable", s."afficheURL", e.note, e.dateEvaluation
             FROM Evaluer e
             JOIN Serie s ON s.idSerie = e.idSerie
             WHERE e.idUtilisateur = %s
@@ -274,8 +274,9 @@ def afficher_mes_notes(conn, id_utilisateur):
 
     return [
         {"idSerie": id_serie, "titre": titre,
+         "titreAffichable": titreAffichable, "afficheURL": afficheURL,
          "note": note, "dateEvaluation": date}
-        for id_serie, titre, note, date in notes
+        for id_serie, titre, titreAffichable, afficheURL, note, date in notes
     ]
 
 
