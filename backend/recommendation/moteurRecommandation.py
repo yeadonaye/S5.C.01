@@ -99,6 +99,7 @@ def recommander_pour_utilisateur(conn, id_utilisateur,
                       SELECT idSerie FROM Evaluer WHERE idUtilisateur = %s
                   )
                 GROUP BY s.idSerie, s.titre
+                HAVING SUM(sim.valeur * (e.note - 3)) > 0
                 ORDER BY score DESC, s.idSerie
                 LIMIT %s
             """, (poids_total, id_utilisateur, id_utilisateur, limite))
